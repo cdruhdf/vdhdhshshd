@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>东京行程 · 8月3日-8月12日</title>
+<style>
+  :root{
+    --ink:#1c2b28;
+    --sub:#6b7d78;
+    --line:#e4e9e6;
+    --paper:#f6f4ee;
+    --card:#ffffff;
+    --pine:#2f5d50;
+    --pine-deep:#1f4238;
+    --moss:#7fae9c;
+    --amber:#c98a3e;
+    --amber-soft:#f4e3c8;
+    --sky:#4c7a9e;
+    --danger:#c1594a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0;padding:0;height:100%;
+    background:var(--paper);
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft Yahei",system-ui,sans-serif;
+    color:var(--ink);
+    overscroll-behavior:none;
+  }
+  body{
+    display:flex;
+    justify-content:center;
+  }
+  .phone{
+    width:100%;
+    max-width:440px;
+    min-height:100vh;
+    background:var(--paper);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ---- top bar ---- */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:linear-gradient(180deg, var(--pine-deep), var(--pine));
+    color:#fff;
+    padding:18px 20px 16px;
+    border-radius:0 0 22px 22px;
+    box-shadow:0 8px 20px -12px rgba(31,66,56,.5);
+  }
+  .topbar .eyebrow{
+    font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+    color:rgba(255,255,255,.65);margin-bottom:4px;
+  }
+  .topbar h1{
+    margin:0;font-size:22px;font-weight:700;letter-spacing:.02em;
+  }
+  .topbar .meta{
+    margin-top:8px;font-size:12.5px;color:rgba(255,255,255,.82);
+    display:flex;gap:14px;flex-wrap:wrap;
+  }
+  .topbar .meta span{display:flex;align-items:center;gap:5px;}
+  .dot{width:5px;height:5px;border-radius:50%;background:var(--amber);}
+
+  .legend{
+    display:flex;gap:8px;margin-top:12px;font-size:11px;
+  }
+  .legend .chip{
+    padding:4px 9px;border-radius:20px;
+    background:rgba(255,255,255,.12);
+    border:1px solid rgba(255,255,255,.22);
+    color:rgba(255,255,255,.9);
+  }
+  .legend .chip.confirmed{background:rgba(255,255,255,.95);color:var(--pine-deep);font-weight:600;border-color:transparent;}
+
+  /* ---- draggable scroll track ---- */
+  .track-wrap{
+    flex:1;
+    overflow:hidden;
+    position:relative;
+    padding:14px 0 30px;
+  }
+  .track{
+    height:100%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:6px 18px 40px;
+    cursor:grab;
+    scroll-behavior:auto;
+    -webkit-overflow-scrolling:touch;
+  }
+  .track.dragging{cursor:grabbing;user-select:none;}
+  .track::-webkit-scrollbar{width:0;background:transparent;}
+
+  .rail{
+    position:absolute;
+    left:37px;top:0;bottom:0;
+    width:2px;
+    background:repeating-linear-gradient(180deg, var(--line) 0 6px, transparent 6px 12px);
+    pointer-events:none;
+  }
+
+  .day{
+    position:relative;
+    padding-left:46px;
+    margin-bottom:22px;
+  }
+  .day-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .day-badge{
+    position:absolute;
+    left:0;top:0;
+    width:34px;height:34px;
+    border-radius:50%;
+    background:var(--pine);
+    color:#fff;
+    font-size:12px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    flex-direction:column;
+    line-height:1;
+    box-shadow:0 4px 10px -4px rgba(47,93,80,.6);
+    z-index:2;
+  }
+  .day-badge small{font-size:8px;font-weight:500;opacity:.85;margin-top:1px;}
+  .day-title{font-size:15px;font-weight:700;color:var(--pine-deep);}
+  .day-sub{font-size:11.5px;color:var(--sub);}
+  .day-city{
+    margin-left:auto;
+    font-size:11px;
+    color:var(--pine);
+    background:#e9f1ec;
+    padding:2px 9px;
+    border-radius:20px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+
+  .flight-card{
+    background:linear-gradient(135deg,#fff, #f2f7f4);
+    border:1px solid var(--line);
+    border-left:3px solid var(--sky);
+    border-radius:14px;
+    padding:12px 14px;
+    margin-bottom:10px;
+  }
+  .flight-card .flabel{font-size:11px;color:var(--sky);font-weight:700;margin-bottom:6px;}
+  .flight-row{display:flex;align-items:center;justify-content:space-between;}
+  .flight-time{font-size:19px;font-weight:700;}
+  .flight-place{font-size:11px;color:var(--sub);margin-top:2px;}
+  .flight-arrow{flex:1;text-align:center;font-size:10px;color:var(--sub);padding:0 8px;}
+  .flight-arrow .ln{height:1px;background:var(--line);position:relative;margin:4px 0;}
+  .flight-no{font-size:10.5px;color:var(--sub);margin-top:8px;}
+
+  .stop{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:11px 13px;
+    margin-bottom:8px;
+    position:relative;
+  }
+  .stop::before{
+    content:'';
+    position:absolute;
+    left:-19px;top:16px;
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--moss);
+    border:2px solid var(--paper);
+  }
+  .stop-row{display:flex;align-items:flex-start;gap:8px;}
+  .stop-name{font-size:13.5px;font-weight:600;flex:1;}
+  .stop-time{font-size:10.5px;color:var(--sub);white-space:nowrap;background:#f1f4f1;padding:2px 7px;border-radius:8px;}
+  .stop-note{font-size:11.5px;color:var(--sub);margin-top:4px;line-height:1.5;}
+
+  /* ---- map pin button (shared by stop/hotel/flight place) ---- */
+  .pin-btn{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:26px;height:26px;
+    border-radius:8px;
+    background:#e9f1ec;
+    border:1px solid #d7e6dd;
+    color:var(--pine);
+    flex-shrink:0;
+    cursor:pointer;
+    text-decoration:none;
+    transition:background .15s, transform .1s;
+  }
+  .pin-btn:active{transform:scale(.92);background:#dcebe3;}
+  .pin-btn svg{width:14px;height:14px;display:block;}
+  .stop .pin-btn{margin-top:1px;}
+  .hotel .pin-btn{background:var(--amber-soft);border-color:#ecd6ac;color:var(--amber);margin-left:auto;align-self:center;}
+  .hotel .pin-btn:active{background:#eecf9d;}
+  .flight-place-row{display:flex;align-items:center;gap:4px;}
+  div[style*="text-align:right"] .flight-place-row{justify-content:flex-end;}
+  .flight-place-row .pin-btn{width:22px;height:22px;background:transparent;border:none;color:var(--sky);}
+  .flight-place-row .pin-btn svg{width:12px;height:12px;}
+
+  .hotel{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:11px 13px;
+    margin-bottom:8px;
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    position:relative;
+  }
+  .hotel::before{
+    content:'';
+    position:absolute;
+    left:-19px;top:16px;
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--amber);
+    border:2px solid var(--paper);
+  }
+  .hotel-icon{
+    width:30px;height:30px;border-radius:9px;
+    background:var(--amber-soft);
+    display:flex;align-items:center;justify-content:center;
+    font-size:15px;flex-shrink:0;
+  }
+  .hotel-info{flex:1;min-width:0;}
+  .hotel-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;width:100%;}
+  .hotel-name-row .hotel-name{margin-right:auto;}
+  .hotel-name{font-size:13.5px;font-weight:700;}
+  .hotel-en{font-size:10.5px;color:var(--sub);}
+  .hotel-meta{font-size:11px;color:var(--sub);margin-top:3px;}
+  .badge-confirmed{
+    font-size:9.5px;font-weight:700;color:#fff;
+    background:var(--pine);
+    padding:2px 6px;border-radius:6px;
+    letter-spacing:.02em;
+  }
+  .badge-updated{
+    font-size:9.5px;font-weight:700;color:var(--amber);
+    border:1px solid var(--amber);
+    padding:1px 6px;border-radius:6px;
+  }
+
+  .transit{
+    background:#eef3f6;
+    border:1px dashed #b9cbd6;
+    border-radius:14px;
+    padding:11px 13px;
+    margin-bottom:8px;
+    font-size:11.5px;
+    color:#3a5568;
+    line-height:1.65;
+    position:relative;
+  }
+  .transit::before{
+    content:'';
+    position:absolute;
+    left:-19px;top:16px;
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--sky);
+    border:2px solid var(--paper);
+  }
+  .transit .tlabel{font-weight:700;color:var(--sky);margin-bottom:4px;display:block;font-size:11px;}
+
+  .note-loose{
+    font-size:10.5px;color:var(--danger);
+    background:#fbeceA;
+    border:1px solid #f0d0cb;
+    display:inline-block;
+    padding:3px 8px;
+    border-radius:8px;
+    margin-bottom:8px;
+  }
+
+  .footer-hint{
+    text-align:center;
+    font-size:10.5px;
+    color:var(--sub);
+    padding:6px 0 4px;
+  }
+
+  /* drag scrollbar indicator */
+  .scrollbar-track{
+    position:absolute;
+    right:4px;top:14px;bottom:30px;
+    width:3px;
+    background:rgba(0,0,0,.05);
+    border-radius:3px;
+    z-index:20;
+  }
+  .scrollbar-thumb{
+    position:absolute;
+    right:0;top:0;
+    width:3px;
+    background:var(--moss);
+    border-radius:3px;
+    transition:opacity .3s;
+    opacity:0;
+  }
+  .scrollbar-thumb.visible{opacity:.7;}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="topbar">
+    <div class="eyebrow">Trip Itinerary</div>
+    <h1>东京 · 名古屋 · 河口湖</h1>
+    <div class="meta">
+      <span><span class="dot"></span>8月3日 – 8月12日 · 10天</span>
+      <span>广州 ⇄ 东京</span>
+    </div>
+    <div class="legend">
+      <div class="chip confirmed">● 已确认订单</div>
+      <div class="chip">◌ 待定 / 参考计划</div>
+    </div>
+  </div>
+
+  <div class="track-wrap">
+    <div class="track" id="track">
+      <div class="rail"></div>
+
+      <!-- DAY 1 -->
+      <div class="day">
+        <div class="day-badge">D1<small>8.3</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周一 · 抵达东京</div>
+            <div class="day-sub">广州 → 东京羽田</div>
+          </div>
+          <div class="day-city">东京</div>
+        </div>
+
+        <div class="flight-card">
+          <div class="flabel">✈ 全日空航空 NH924 · 已出票</div>
+          <div class="flight-row">
+            <div>
+              <div class="flight-time">14:15</div>
+              <div class="flight-place-row"><div class="flight-place">广州白云 T3</div> <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Guangzhou%20Baiyun%20International%20Airport%20Terminal%203&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到广州白云 T3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            </div>
+            <div class="flight-arrow"><div class="ln"></div>4小时30分</div>
+            <div style="text-align:right">
+              <div class="flight-time">19:45</div>
+              <div class="flight-place-row"><div class="flight-place">东京羽田 T2</div> <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Tokyo%20Haneda%20Airport%20Terminal%202&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到东京羽田 T2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            </div>
+          </div>
+          <div class="flight-no">送机：前往广州白云T3（最高立减100元）</div>
+        </div>
+
+        <div class="hotel">
+          <div class="hotel-icon">🏨</div>
+          <div class="hotel-info">
+            <div class="hotel-name-row">
+              <span class="hotel-name">品川地区高轮东急住宿</span>
+              <span class="badge-confirmed">已确认</span>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Tokyu%20Stay%20Takanawa%20Shinagawa%20Area&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到品川地区高轮东急住宿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            <div class="hotel-en">Tokyu Stay Takanawa (Shinagawa Area)</div>
+            <div class="hotel-meta">8月3日入住 · 8月5日离店 · 2晚 · 舒适双人房 ×1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 2 -->
+      <div class="day">
+        <div class="day-badge">D2<small>8.4</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周二 · 皇家园林与东京塔</div>
+            <div class="day-sub">品川出发</div>
+          </div>
+          <div class="day-city">东京</div>
+        </div>
+
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">滨离宫恩赐庭园</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=%E6%B5%9C%E9%9B%A2%E5%AE%AE%E6%81%A9%E8%B3%9C%E5%BA%AD%E5%9C%92%20Tokyo&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到滨离宫恩赐庭园"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">09:00–13:00</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">芝公园</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=%E8%8A%9D%E5%85%AC%E5%9C%92%20Tokyo&travelmode=walking" target="_blank" rel="noopener" aria-label="导航到芝公园"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">13:00–16:30</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">东京塔</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=%E6%9D%B1%E4%BA%AC%E3%82%BF%E3%83%AF%E3%83%BC%20Tokyo%20Tower&travelmode=walking" target="_blank" rel="noopener" aria-label="导航到东京塔"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">16:30–21:00</div>
+          </div>
+        </div>
+
+        <div class="hotel">
+          <div class="hotel-icon">🏨</div>
+          <div class="hotel-info">
+            <div class="hotel-name-row">
+              <span class="hotel-name">涩谷格兰贝尔酒店</span>
+              <span class="badge-confirmed">已确认</span>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Shibuya%20Granbell%20Hotel&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到涩谷格兰贝尔酒店"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            <div class="hotel-en">Shibuya Granbell Hotel</div>
+            <div class="hotel-meta">8月5日入住 · 8月6日离店 · 1晚 · 副楼单人房（可吸烟）×1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 3 -->
+      <div class="day">
+        <div class="day-badge">D3<small>8.5</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周三 · 大学与涩谷夜景</div>
+            <div class="day-sub">涩谷格兰贝尔酒店出发</div>
+          </div>
+          <div class="day-city">东京</div>
+        </div>
+
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">东京大学</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=%E6%9D%B1%E4%BA%AC%E5%A4%A7%E5%AD%A6%20University%20of%20Tokyo&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到东京大学"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">09:00–12:00</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">涩谷市区（购物、餐饮）</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Shibuya%20Tokyo&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到涩谷市区（购物、餐饮）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">13:00–16:00</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">涩谷 SKY</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=SHIBUYA%20SKY&travelmode=walking" target="_blank" rel="noopener" aria-label="导航到涩谷 SKY"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">16:00–21:00</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">涩谷十字路口</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Shibuya%20Crossing&travelmode=walking" target="_blank" rel="noopener" aria-label="导航到涩谷十字路口"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">21:00–22:00</div>
+          </div>
+        </div>
+
+        <div class="hotel">
+          <div class="hotel-icon">🏨</div>
+          <div class="hotel-info">
+            <div class="hotel-name-row">
+              <span class="hotel-name">利夫马克斯酒店 · 东京浅草桥站前店</span>
+              <span class="badge-confirmed">已确认</span>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=HOTEL%20LiVEMAX%20Asakusabashi%20Ekimae&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到利夫马克斯酒店 · 东京浅草桥站前店"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            <div class="hotel-en">HOTEL LiVEMAX Asakusabashi Ekimae</div>
+            <div class="hotel-meta">8月6日入住 · 8月7日离店 · 1晚 · 小型双人床房（可吸烟）×1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 4 -->
+      <div class="day">
+        <div class="day-badge">D4<small>8.6</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周四 · 秋叶原与晴空塔</div>
+            <div class="day-sub">LiVEMAX 浅草桥站前店出发（14:00起）</div>
+          </div>
+          <div class="day-city">东京</div>
+        </div>
+        <div class="note-loose">⚠ 原计划 day4–day8 行程不固定，以下为参考安排</div>
+
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">秋叶原（动漫、电器城）</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Akihabara%20Tokyo&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到秋叶原（动漫、电器城）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">10:00–17:00</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">晴空塔</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Tokyo%20Skytree&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到晴空塔"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">17:00–20:00</div>
+          </div>
+        </div>
+
+        <div class="hotel">
+          <div class="hotel-icon">🏨</div>
+          <div class="hotel-info">
+            <div class="hotel-name-row">
+              <span class="hotel-name">东横INN 名古屋金山</span>
+              <span class="badge-updated">订单已更新</span>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Toyoko%20Inn%20Nagoya%20Kanayama&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到东横INN 名古屋金山"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            <div class="hotel-en">Toyoko Inn Nagoya Kanayama</div>
+            <div class="hotel-meta">8月7日入住 · 8月8日离店 · 1晚 · 经济双人房（禁烟）×1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 5 -->
+      <div class="day">
+        <div class="day-badge">D5<small>8.7</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周五 · 浅草寺与国立博物馆</div>
+            <div class="day-sub">前往名古屋</div>
+          </div>
+          <div class="day-city">东京→名古屋</div>
+        </div>
+
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">浅草寺</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Sensoji%20Temple&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到浅草寺"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">10:00–13:00</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">东京国立博物馆庭园</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Tokyo%20National%20Museum&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到东京国立博物馆庭园"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">14:00–17:00</div>
+          </div>
+        </div>
+
+        <div class="transit">
+          <span class="tlabel">🚄 交通</span>
+          新干线前往名古屋
+        </div>
+
+        <div class="hotel">
+          <div class="hotel-icon">🏨</div>
+          <div class="hotel-info">
+            <div class="hotel-name-row">
+              <span class="hotel-name">MYSTAYS 名古屋锦酒店</span>
+              <span class="badge-updated">订单已更新</span>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=HOTEL%20MYSTAYS%20Nagoya%20Nishiki&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到MYSTAYS 名古屋锦酒店"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            <div class="hotel-en">HOTEL MYSTAYS Nagoya Nishiki</div>
+            <div class="hotel-meta">8月8日入住 · 8月9日离店 · 1晚 · 标准双人房 ×1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 6 -->
+      <div class="day">
+        <div class="day-badge">D6<small>8.8</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周六 · 神宫与名古屋城</div>
+            <div class="day-sub">名古屋</div>
+          </div>
+          <div class="day-city">名古屋</div>
+        </div>
+
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">热田神宫（含午餐）</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Atsuta%20Shrine%20Nagoya&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到热田神宫（含午餐）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">09:00–12:00</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">名古屋城</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Nagoya%20Castle&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到名古屋城"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">13:00–18:00</div>
+          </div>
+        </div>
+
+        <div class="hotel">
+          <div class="hotel-icon">🏨</div>
+          <div class="hotel-info">
+            <div class="hotel-name-row">
+              <span class="hotel-name">河口湖广场假日酒店</span>
+              <span class="badge-updated">订单已更新</span>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Plaza%20Inn%20Kawaguchiko&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到河口湖广场假日酒店"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            <div class="hotel-en">Plaza Inn Kawaguchiko</div>
+            <div class="hotel-meta">8月9日入住 · 8月10日离店 · 1晚 · 带山景双人间 ×1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 7 -->
+      <div class="day">
+        <div class="day-badge">D7<small>8.9</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周日 · 吉卜力公园 → 河口湖</div>
+            <div class="day-sub">名古屋出发，前往富士河口湖町</div>
+          </div>
+          <div class="day-city">名古屋→河口湖</div>
+        </div>
+
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">吉卜力公园</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Ghibli%20Park&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到吉卜力公园"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">09:00–15:30</div>
+          </div>
+        </div>
+
+        <div class="transit">
+          <span class="tlabel">🚄 交通换乘（约2小时37分）</span>
+          15:30 离开吉卜力公园（爱・地球博纪念公园站）<br>
+          15:40 乘 Linimo 磁悬浮电车至藤丘站，换乘地铁抵达名古屋站（全程约45分钟）<br>
+          16:38 名古屋站搭乘新干线「こだま」号前往新富士站（约1小时29分）<br>
+          18:07 抵达新富士站，换乘富士急巴士前往河口湖站（约1小时47分）
+        </div>
+
+        <div class="hotel">
+          <div class="hotel-icon">🏨</div>
+          <div class="hotel-info">
+            <div class="hotel-name-row">
+              <span class="hotel-name">河口湖SAWA商务度假酒店</span>
+              <span class="badge-confirmed">已确认</span>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Sawa%20Hotel%20Kawaguchiko&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到河口湖SAWA商务度假酒店"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            <div class="hotel-en">Sawa Hotel</div>
+            <div class="hotel-meta">8月10日入住 · 8月11日离店 · 1晚 · 双人房（禁烟）×1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 8 -->
+      <div class="day">
+        <div class="day-badge">D8<small>8.10</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周一 · 日出与天上山公园</div>
+            <div class="day-sub">河口湖 · 早起看日出</div>
+          </div>
+          <div class="day-city">河口湖</div>
+        </div>
+
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">起床</div>
+            <div class="stop-time">04:40</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">罗森便利店 · 拍日出</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Lawson%20Kawaguchiko%20Lake&travelmode=walking" target="_blank" rel="noopener" aria-label="导航到罗森便利店 · 拍日出"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">05:00–08:00</div>
+          </div>
+        </div>
+        <div class="transit">
+          <span class="tlabel">🎫 提示</span>
+          河口湖红线周游巴士一日券 1500日元／人；行李可寄存车站储物柜
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">天上山公园（索道往返 1000日元）</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Mt.%20Tenjo%20Kachi%20Kachi%20Ropeway&travelmode=walking" target="_blank" rel="noopener" aria-label="导航到天上山公园（索道往返 1000日元）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">08:00–13:00</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">大石公园</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Oishi%20Park%20Kawaguchiko&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到大石公园"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">14:00–16:00</div>
+          </div>
+          <div class="stop-note">打卡网红秋千、兔子神社、天上之钟，游玩约1.5–2小时</div>
+        </div>
+
+        <div class="hotel">
+          <div class="hotel-icon">🏨</div>
+          <div class="hotel-info">
+            <div class="hotel-name-row">
+              <span class="hotel-name">河口湖SAWA商务度假酒店</span>
+              <span class="badge-confirmed">已确认 · 连住</span>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Sawa%20Hotel%20Kawaguchiko&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到河口湖SAWA商务度假酒店"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            <div class="hotel-en">Sawa Hotel</div>
+            <div class="hotel-meta">续住至 8月11日离店</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 9 -->
+      <div class="day">
+        <div class="day-badge">D9<small>8.11</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周二 · 忍野八海 → 返回东京</div>
+            <div class="day-sub">河口湖 → 羽田机场周边</div>
+          </div>
+          <div class="day-city">河口湖→东京</div>
+        </div>
+
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">忍野八海（免费）</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Oshino%20Hakkai&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到忍野八海（免费）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">上午</div>
+          </div>
+        </div>
+        <div class="stop">
+          <div class="stop-row">
+            <div class="stop-name">河口湖站 · 午餐</div>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Kawaguchiko%20Station&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到河口湖站 · 午餐"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a>
+            <div class="stop-time">午间</div>
+          </div>
+        </div>
+
+        <div class="transit">
+          <span class="tlabel">🚌 交通</span>
+          河口湖→新宿→品川站，品川换乘京急线直达羽田机场，约18:30–19:00到达，票价约4700日元
+        </div>
+
+        <div class="hotel">
+          <div class="hotel-icon">🏨</div>
+          <div class="hotel-info">
+            <div class="hotel-name-row">
+              <span class="hotel-name">MYSTAYS 羽田酒店</span>
+              <span class="badge-updated">订单已更新</span>
+            <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=HOTEL%20MYSTAYS%20Haneda&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到MYSTAYS 羽田酒店"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            <div class="hotel-en">HOTEL MYSTAYS Haneda</div>
+            <div class="hotel-meta">8月11日入住 · 8月12日离店 · 1晚 · 标准双人床房（禁烟）×1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DAY 10 -->
+      <div class="day" style="margin-bottom:6px;">
+        <div class="day-badge">D10<small>8.12</small></div>
+        <div class="day-head">
+          <div>
+            <div class="day-title">周三 · 返程</div>
+            <div class="day-sub">东京羽田 → 广州</div>
+          </div>
+          <div class="day-city">东京→广州</div>
+        </div>
+
+        <div class="flight-card">
+          <div class="flabel">✈ 全日空航空 NH923 · 已出票</div>
+          <div class="flight-row">
+            <div>
+              <div class="flight-time">09:15</div>
+              <div class="flight-place-row"><div class="flight-place">东京羽田 T2</div> <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Tokyo%20Haneda%20Airport%20Terminal%202&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到东京羽田 T2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            </div>
+            <div class="flight-arrow"><div class="ln"></div>4小时50分</div>
+            <div style="text-align:right">
+              <div class="flight-time">13:05</div>
+              <div class="flight-place-row"><div class="flight-place">广州白云 T3</div> <a class="pin-btn" href="https://www.google.com/maps/dir/?api=1&destination=Guangzhou%20Baiyun%20International%20Airport%20Terminal%203&travelmode=transit" target="_blank" rel="noopener" aria-label="导航到广州白云 T3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-hint">— 行程结束 · 一路平安 —</div>
+    </div>
+
+    <div class="scrollbar-track">
+      <div class="scrollbar-thumb" id="thumb"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  const track = document.getElementById('track');
+  const thumb = document.getElementById('thumb');
+  let isDown = false, startY = 0, startScroll = 0;
+  let velocity = 0, lastY = 0, lastT = 0, raf = null;
+  let dragDistance = 0;
+
+  // Suppress pin-button navigation if the pointer actually dragged (not a tap)
+  document.querySelectorAll('.pin-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      if (dragDistance > 6) { e.preventDefault(); e.stopPropagation(); }
+    });
+  });
+
+  function updateThumb(){
+    const ratio = track.clientHeight / track.scrollHeight;
+    const trackH = track.clientHeight;
+    const thumbH = Math.max(trackH * ratio, 30);
+    const maxScroll = track.scrollHeight - track.clientHeight;
+    const scrollRatio = maxScroll > 0 ? track.scrollTop / maxScroll : 0;
+    thumb.style.height = thumbH + 'px';
+    thumb.style.top = (scrollRatio * (trackH - thumbH)) + 'px';
+  }
+
+  function showThumb(){
+    thumb.classList.add('visible');
+    clearTimeout(showThumb._t);
+    showThumb._t = setTimeout(()=>thumb.classList.remove('visible'), 700);
+  }
+
+  function momentumLoop(){
+    if (Math.abs(velocity) < 0.5){ velocity = 0; return; }
+    track.scrollTop -= velocity;
+    velocity *= 0.94;
+    updateThumb(); showThumb();
+    raf = requestAnimationFrame(momentumLoop);
+  }
+
+  function pointerDown(y){
+    isDown = true;
+    track.classList.add('dragging');
+    startY = y;
+    startScroll = track.scrollTop;
+    lastY = y; lastT = Date.now();
+    velocity = 0;
+    dragDistance = 0;
+    cancelAnimationFrame(raf);
+  }
+  function pointerMove(y){
+    if(!isDown) return;
+    const dy = y - startY;
+    dragDistance = Math.max(dragDistance, Math.abs(dy));
+    track.scrollTop = startScroll - dy;
+    const now = Date.now();
+    const dt = now - lastT || 16;
+    velocity = ((y - lastY) / dt) * 16;
+    lastY = y; lastT = now;
+    updateThumb(); showThumb();
+  }
+  function pointerUp(){
+    if(!isDown) return;
+    isDown = false;
+    track.classList.remove('dragging');
+    raf = requestAnimationFrame(momentumLoop);
+  }
+
+  // Mouse (desktop drag)
+  track.addEventListener('mousedown', e => { pointerDown(e.clientY); e.preventDefault(); });
+  window.addEventListener('mousemove', e => pointerMove(e.clientY));
+  window.addEventListener('mouseup', pointerUp);
+
+  // Touch (mobile — native scroll already smooth, but we sync the thumb + allow drag consistency)
+  track.addEventListener('touchstart', e => pointerDown(e.touches[0].clientY), {passive:true});
+  track.addEventListener('touchmove', () => { updateThumb(); showThumb(); }, {passive:true});
+  track.addEventListener('touchend', pointerUp);
+
+  track.addEventListener('scroll', () => { updateThumb(); showThumb(); });
+
+  window.addEventListener('resize', updateThumb);
+  updateThumb();
+})();
+</script>
+</body>
+</html>
